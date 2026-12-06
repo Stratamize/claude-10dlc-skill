@@ -334,7 +334,7 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     biz = json.loads(pathlib.Path(args[0]).read_text(encoding="utf-8"))
-    print(f"guide written to {build(biz, args[1], args[2], opts["--shots"], opts["--theme"])}")
+    print(f"guide written to {build(biz, args[1], args[2], opts['--shots'], opts['--theme'])}")
     return 0
 
 
