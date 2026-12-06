@@ -1,0 +1,19 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install pytest
+      - run: python -m pytest -q
+      - run: python skills/sms-10dlc/scripts/render.py skills/sms-10dlc/examples/sample-business/business.json /tmp/out
+      - run: python skills/sms-10dlc/scripts/check.py /tmp/out skills/sms-10dlc/examples/sample-business/business.json

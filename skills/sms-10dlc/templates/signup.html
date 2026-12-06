@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text sign-up | {{business_name}}</title>
+<style>{{css}}</style></head><body>
+<header class="bar">{{business_name}}</header>
+<main class="wrap">
+<h1>Get text updates from {{business_name}}</h1>
+<p class="sub">{{program_name}}: {{transactional_what}}{{#marketing}}, plus {{marketing_what}} if you choose{{/marketing}}.</p>
+<form method="post" action="#" aria-label="SMS sign-up">
+<label for="name">First name</label><input id="name" name="first_name" type="text" autocomplete="given-name">
+<label for="phone">Mobile number</label><input id="phone" name="phone" type="tel" autocomplete="tel" required>
+<div class="check"><input id="sms_transactional" name="sms_transactional" type="checkbox" value="yes">
+<label for="sms_transactional">Yes, send me {{transactional_what}} by text from {{business_name}} at the number above. Msg frequency varies. Msg &amp; data rates may apply. Reply <b>HELP</b> for help, <b>STOP</b> to cancel. See our <a href="{{terms_url}}">SMS Terms</a> and <a href="{{privacy_url}}">Privacy Policy</a>.</label></div>
+{{#marketing}}<div class="check"><input id="sms_marketing" name="sms_marketing" type="checkbox" value="yes">
+<label for="sms_marketing">Yes, also send me promotional texts ({{marketing_what}}) from {{business_name}}. Up to {{marketing_max}} msgs/month. Msg &amp; data rates may apply. Reply <b>HELP</b> for help, <b>STOP</b> to cancel. Consent is not a condition of purchase.</label></div>{{/marketing}}
+<button type="submit">Sign up for texts</button>
+</form>
+<p class="fine">Every box starts unchecked and is optional. We do not sell or share your mobile number or SMS opt-in data with third parties for marketing. Questions: {{support_email}} or {{support_phone}}.</p>
+</main></body></html>

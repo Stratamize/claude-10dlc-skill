@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text sign-up | Sample Home Services</title>
+<style>*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f5f7;color:#1d2430}
+.bar{background:#1d2430;color:#fff;padding:14px 24px;font-weight:700}
+.wrap{max-width:640px;margin:24px auto;background:#fff;border:1px solid #dfe3ea;border-radius:10px;padding:24px 28px}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:16px;margin:20px 0 6px}
+p,label{font-size:14px;line-height:1.55}
+.sub{color:#5b6573;margin:0 0 16px}
+form>label{display:block;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=tel]{width:100%;padding:10px 12px;border:1px solid #c5ccd6;border-radius:6px;font-size:15px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:14px 0;padding:12px;border:1px solid #dfe3ea;border-radius:8px;background:#fafbfc}
+.check input{margin-top:3px;width:18px;height:18px;flex:none}
+.check label{font-size:13px}
+button{margin-top:8px;background:#1d2430;color:#fff;border:0;border-radius:6px;padding:12px 18px;font-size:15px;font-weight:600;width:100%;cursor:pointer}
+a{color:#1a5fd0}
+.fine{font-size:12px;color:#5b6573;margin-top:14px}
+</style></head><body>
+<header class="bar">Sample Home Services</header>
+<main class="wrap">
+<h1>Get text updates from Sample Home Services</h1>
+<p class="sub">Sample Home Services Text Alerts: appointment reminders, job status updates and billing notices, plus seasonal offers and discounts if you choose.</p>
+<form method="post" action="#" aria-label="SMS sign-up">
+<label for="name">First name</label><input id="name" name="first_name" type="text" autocomplete="given-name">
+<label for="phone">Mobile number</label><input id="phone" name="phone" type="tel" autocomplete="tel" required>
+<div class="check"><input id="sms_transactional" name="sms_transactional" type="checkbox" value="yes">
+<label for="sms_transactional">Yes, send me appointment reminders, job status updates and billing notices by text from Sample Home Services at the number above. Msg frequency varies. Msg &amp; data rates may apply. Reply <b>HELP</b> for help, <b>STOP</b> to cancel. See our <a href="https://example.com/sms/terms">SMS Terms</a> and <a href="https://example.com/privacy">Privacy Policy</a>.</label></div>
+<div class="check"><input id="sms_marketing" name="sms_marketing" type="checkbox" value="yes">
+<label for="sms_marketing">Yes, also send me promotional texts (seasonal offers and discounts) from Sample Home Services. Up to 4 msgs/month. Msg &amp; data rates may apply. Reply <b>HELP</b> for help, <b>STOP</b> to cancel. Consent is not a condition of purchase.</label></div>
+<button type="submit">Sign up for texts</button>
+</form>
+<p class="fine">Every box starts unchecked and is optional. We do not sell or share your mobile number or SMS opt-in data with third parties for marketing. Questions: support@example.com or (555) 555-0123.</p>
+</main></body></html>

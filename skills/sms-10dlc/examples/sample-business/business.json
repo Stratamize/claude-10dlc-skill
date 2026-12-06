@@ -1,0 +1,23 @@
+{
+  "business_name": "Sample Home Services",
+  "legal_name": "Sample Home Services LLC",
+  "website": "https://example.com",
+  "sms_page_url": "https://example.com/sms",
+  "terms_url": "https://example.com/sms/terms",
+  "privacy_url": "https://example.com/privacy",
+  "support_email": "support@example.com",
+  "support_phone": "(555) 555-0123",
+  "privacy_email": "privacy@example.com",
+  "address": "123 Main St, Springfield, ST 00000",
+  "program_name": "Sample Home Services Text Alerts",
+  "transactional": {
+    "enabled": true,
+    "what": "appointment reminders, job status updates and billing notices"
+  },
+  "marketing": {
+    "enabled": true,
+    "what": "seasonal offers and discounts",
+    "max_per_month": 4
+  },
+  "updated": "2026-12-05"
+}
