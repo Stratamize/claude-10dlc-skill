@@ -51,7 +51,7 @@ More prompts (pages only, fix a rejection, send a quote text): `skills/sms-10dlc
 | `scripts/build_guide.py` | A shareable HTML setup guide with your screenshots; `--theme` for your branding |
 | `docs/guide/` | A finished sample guide for a fictional home-services company |
 
-Python 3.9+ standard library only.
+Python 3.10+ standard library only.
 
 ## The legal pages it adds to your site
 

@@ -7,7 +7,7 @@ description: Use when a business needs to text US customers from a regular 10-di
 
 One business in, one approved Twilio A2P 10DLC campaign out: public opt-in page, quote form, SMS terms, privacy policy, pre-built texts for each service, Trust Hub profile, brand, Messaging Service, campaign, and a launch check. Claude does the research, writing, API calls and form filling. The business owner signs in, pays, types tax IDs, keeps the credentials in a secrets manager, and approves every step that costs money.
 
-- Scripts (Python 3.9+, standard library): `scripts/render.py` (pages, quote form, message library, playbook, campaign copy from `business.json`), `scripts/check.py` (lint, local or `--live`), `scripts/twilio_api.py` (registration by API: `doctor` first), `scripts/send.py` (send or schedule one consented text), `scripts/build_guide.py` (shareable guide).
+- Scripts (Python 3.10+, standard library): `scripts/render.py` (pages, quote form, message library, playbook, campaign copy from `business.json`), `scripts/check.py` (lint, local or `--live`), `scripts/twilio_api.py` (registration by API: `doctor` first), `scripts/send.py` (send or schedule one consented text), `scripts/build_guide.py` (shareable guide).
 - Runbooks: `references/F-foundation.md`, `P1-legal-pages.md`, `Q-quote-texts.md`, `P2-twilio-profile.md`, `P3-brand.md`, `P4-messaging-service.md`, `P5-campaign.md`, `P6-launch.md`, `A-api-and-secrets.md`, `G-guide.md`. Read the ones the mode runs.
 - Facts: `references/fees.md`, `rejections.md`, `sources.md` (dated; re-check fees before quoting). Prompts users paste: `references/prompts.md`.
 - Worked example input: `examples/sample-business/business.json` (a home-services company with three quoted services).
