@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Request a quote | {{business_name}}</title>
+<style>{{css}}
+.svc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:6px 0 4px}
+.svc-list label{display:flex;gap:8px;align-items:center;border:1px solid #dfe3ea;border-radius:8px;padding:10px;font-size:14px;font-weight:500;margin:0}
+textarea{width:100%;min-height:80px;padding:10px 12px;border:1px solid #c5ccd6;border-radius:6px;font:inherit;font-size:14px}
+</style></head><body>
+<header class="bar">{{business_name}}</header>
+<main class="wrap">
+<h1>Request a free quote</h1>
+<p class="sub">Pick the services you need and we will get back to you with a price.</p>
+<form method="post" action="#" aria-label="Quote request">
+<fieldset style="border:0;padding:0;margin:0"><legend style="font-size:14px;font-weight:600;margin:12px 0 4px">Which services do you need?</legend>
+<div class="svc-list">{{service_options}}</div></fieldset>
+<label for="details">Tell us about the job</label><textarea id="details" name="details"></textarea>
+<label for="name">First name</label><input id="name" name="first_name" type="text" autocomplete="given-name" required>
+<label for="phone">Mobile number</label><input id="phone" name="phone" type="tel" autocomplete="tel" required>
+<label for="email">Email (optional)</label><input id="email" name="email" type="text" autocomplete="email">
+<div class="check"><input id="sms_consent" name="sms_consent" type="checkbox" value="yes">
+<label for="sms_consent">Text me about this quote. I agree to receive quote updates, appointment reminders and job status texts from {{business_name}} at the number above. Msg frequency varies. Msg &amp; data rates may apply. Reply <b>HELP</b> for help, <b>STOP</b> to cancel. See our <a href="{{terms_url}}">SMS Terms</a> and <a href="{{privacy_url}}">Privacy Policy</a>.</label></div>
+{{#marketing}}<div class="check"><input id="sms_marketing" name="sms_marketing" type="checkbox" value="yes">
+<label for="sms_marketing">Also send me promotional texts ({{marketing_what}}) from {{business_name}}. Up to {{marketing_max}} msgs/month. Msg &amp; data rates may apply. Reply <b>STOP</b> to cancel. Consent is not a condition of purchase.</label></div>{{/marketing}}
+<button type="submit">Request my quote</button>
+</form>
+<p class="fine">Texting is optional: leave the boxes unticked and we will call or email you instead. We do not sell or share your mobile number or SMS opt-in data with third parties for marketing.</p>
+</main></body></html>

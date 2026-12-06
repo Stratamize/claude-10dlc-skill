@@ -1,0 +1,143 @@
+{
+  "services": [
+    {
+      "id": "ac-repair",
+      "name": "AC repair"
+    },
+    {
+      "id": "water-heater",
+      "name": "water heater install"
+    },
+    {
+      "id": "drain-cleaning",
+      "name": "drain cleaning"
+    }
+  ],
+  "variables": {
+    "first_name": "Customer first name",
+    "quote_amount": "Quoted price",
+    "date_time": "Appointment day and time window",
+    "tech_name": "Technician first name",
+    "eta": "Minutes until arrival",
+    "promo_details": "The offer, in one short sentence"
+  },
+  "events": [
+    {
+      "id": "quote_received",
+      "name": "Quote received",
+      "trigger": "Customer submits the quote form and ticks the text box",
+      "timing": "Right away",
+      "sent_by": "Automatic",
+      "consent": "transactional",
+      "by_service": {
+        "ac-repair": "Sample Home Services: Thanks {first_name}! We got your AC repair quote request and will reply within 2 business hours. Msg frequency varies. Msg & data rates may apply. Reply HELP for help, STOP to cancel.",
+        "water-heater": "Sample Home Services: Thanks {first_name}! We got your water heater install quote request and will reply the same business day. Msg frequency varies. Msg & data rates may apply. Reply HELP for help, STOP to cancel.",
+        "drain-cleaning": "Sample Home Services: Thanks {first_name}! We got your drain cleaning quote request and will reply within 1 business hour. Msg frequency varies. Msg & data rates may apply. Reply HELP for help, STOP to cancel."
+      }
+    },
+    {
+      "id": "questions",
+      "name": "Service questions",
+      "trigger": "Sent with the quote-received text when the service has questions",
+      "timing": "Right away",
+      "sent_by": "Automatic",
+      "consent": "transactional",
+      "by_service": {
+        "ac-repair": "Sample Home Services: To price your AC repair, please reply with the brand and age of your unit and what it is doing (not cooling, noisy or leaking). A photo helps too. Reply STOP to opt out.",
+        "water-heater": "Sample Home Services: To price your water heater install, please reply with tank or tankless and the size and fuel type (gas or electric). A photo helps too. Reply STOP to opt out.",
+        "drain-cleaning": "Sample Home Services: To price your drain cleaning, please reply with which drain (kitchen, bath or main line) and whether water is backing up. A photo helps too. Reply STOP to opt out."
+      }
+    },
+    {
+      "id": "quote_ready",
+      "name": "Quote ready",
+      "trigger": "Staff finishes the quote",
+      "timing": "When the quote is ready",
+      "sent_by": "Staff",
+      "consent": "transactional",
+      "by_service": {
+        "ac-repair": "Sample Home Services: {first_name}, your AC repair quote is {quote_amount}. Reply YES to book or call (555) 555-0123. Reply STOP to opt out.",
+        "water-heater": "Sample Home Services: {first_name}, your water heater install quote is {quote_amount}. Reply YES to book or call (555) 555-0123. Reply STOP to opt out.",
+        "drain-cleaning": "Sample Home Services: {first_name}, your drain cleaning quote is {quote_amount}. Reply YES to book or call (555) 555-0123. Reply STOP to opt out."
+      }
+    },
+    {
+      "id": "follow_up",
+      "name": "Quote follow-up",
+      "trigger": "No reply to the quote",
+      "timing": "2 days after the quote (scheduled; cancel it if they reply)",
+      "sent_by": "Scheduled",
+      "consent": "transactional",
+      "by_service": {
+        "ac-repair": "Sample Home Services: Still want to book your AC repair for {quote_amount}? Reply YES to schedule or NO to close the quote. Reply STOP to opt out.",
+        "water-heater": "Sample Home Services: Still want to book your water heater install for {quote_amount}? Reply YES to schedule or NO to close the quote. Reply STOP to opt out.",
+        "drain-cleaning": "Sample Home Services: Still want to book your drain cleaning for {quote_amount}? Reply YES to schedule or NO to close the quote. Reply STOP to opt out."
+      }
+    },
+    {
+      "id": "booked",
+      "name": "Booking confirmed",
+      "trigger": "Customer books (replies YES or books online)",
+      "timing": "Right away",
+      "sent_by": "Staff or automatic",
+      "consent": "transactional",
+      "by_service": {
+        "ac-repair": "Sample Home Services: You're booked for AC repair on {date_time}. Reply C to confirm or R to reschedule. Reply STOP to opt out.",
+        "water-heater": "Sample Home Services: You're booked for water heater install on {date_time}. Reply C to confirm or R to reschedule. Reply STOP to opt out.",
+        "drain-cleaning": "Sample Home Services: You're booked for drain cleaning on {date_time}. Reply C to confirm or R to reschedule. Reply STOP to opt out."
+      }
+    },
+    {
+      "id": "reminder",
+      "name": "Appointment reminder",
+      "trigger": "Appointment is coming up",
+      "timing": "24 hours before (scheduled)",
+      "sent_by": "Scheduled",
+      "consent": "transactional",
+      "by_service": {
+        "ac-repair": "Sample Home Services: Reminder, your AC repair visit is {date_time}. Reply R to reschedule or call (555) 555-0123. Reply STOP to opt out.",
+        "water-heater": "Sample Home Services: Reminder, your water heater install visit is {date_time}. Reply R to reschedule or call (555) 555-0123. Reply STOP to opt out.",
+        "drain-cleaning": "Sample Home Services: Reminder, your drain cleaning visit is {date_time}. Reply R to reschedule or call (555) 555-0123. Reply STOP to opt out."
+      }
+    },
+    {
+      "id": "on_the_way",
+      "name": "On the way",
+      "trigger": "Technician leaves for the job",
+      "timing": "When the tech heads out",
+      "sent_by": "Staff",
+      "consent": "transactional",
+      "by_service": {
+        "ac-repair": "Sample Home Services: {tech_name} is on the way for your AC repair and should arrive in about {eta}. Reply STOP to opt out.",
+        "water-heater": "Sample Home Services: {tech_name} is on the way for your water heater install and should arrive in about {eta}. Reply STOP to opt out.",
+        "drain-cleaning": "Sample Home Services: {tech_name} is on the way for your drain cleaning and should arrive in about {eta}. Reply STOP to opt out."
+      }
+    },
+    {
+      "id": "job_done",
+      "name": "Job complete",
+      "trigger": "Job is finished",
+      "timing": "Same day, after the visit",
+      "sent_by": "Staff",
+      "consent": "transactional",
+      "by_service": {
+        "ac-repair": "Sample Home Services: Your AC repair is complete. Thank you! Tell us how we did: https://example.com/review Questions? Call (555) 555-0123. Reply STOP to opt out.",
+        "water-heater": "Sample Home Services: Your water heater install is complete. Thank you! Tell us how we did: https://example.com/review Questions? Call (555) 555-0123. Reply STOP to opt out.",
+        "drain-cleaning": "Sample Home Services: Your drain cleaning is complete. Thank you! Tell us how we did: https://example.com/review Questions? Call (555) 555-0123. Reply STOP to opt out."
+      }
+    },
+    {
+      "id": "promo",
+      "name": "Promotion",
+      "trigger": "A seasonal offer (only to people who ticked the promotional box)",
+      "timing": "At most the monthly limit you set",
+      "sent_by": "Staff",
+      "consent": "marketing",
+      "by_service": {
+        "ac-repair": "Sample Home Services: {promo_details}. Request a quote at https://example.com/quote. Reply STOP to opt out.",
+        "water-heater": "Sample Home Services: {promo_details}. Request a quote at https://example.com/quote. Reply STOP to opt out.",
+        "drain-cleaning": "Sample Home Services: {promo_details}. Request a quote at https://example.com/quote. Reply STOP to opt out."
+      }
+    }
+  ]
+}

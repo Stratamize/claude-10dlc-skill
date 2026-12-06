@@ -13,6 +13,8 @@ import pathlib
 import re
 import sys
 
+import messages
+
 SKILL_DIR = pathlib.Path(__file__).resolve().parents[1]
 TEMPLATES = SKILL_DIR / "templates"
 
@@ -21,7 +23,7 @@ REQUIRED = [
     "privacy_url", "support_email", "support_phone", "privacy_email",
     "address", "program_name", "transactional", "updated",
 ]
-URL_FIELDS = ["website", "sms_page_url", "terms_url", "privacy_url"]
+URL_FIELDS = ["website", "sms_page_url", "terms_url", "privacy_url", "quote_page_url", "review_url"]
 EMAIL_FIELDS = ["support_email", "privacy_email"]
 FREE_MAIL = {
     "gmail.com", "googlemail.com", "yahoo.com", "hotmail.com", "outlook.com",
@@ -60,7 +62,37 @@ def validate_business(biz: dict) -> list[str]:
             errors.append("marketing.what must describe the promotions")
         if not isinstance(mk.get("max_per_month"), int) or mk["max_per_month"] < 1:
             errors.append("marketing.max_per_month must be a whole number of 1 or more")
+    errors += _validate_services(biz)
     return errors
+
+
+SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
+
+
+def _validate_services(biz: dict) -> list[str]:
+    services = biz.get("services")
+    if not services:
+        return []
+    errors = []
+    if not biz.get("quote_page_url"):
+        errors.append("quote_page_url is required when services are listed")
+    ids = set()
+    for i, s in enumerate(services):
+        where = f"services[{i}]"
+        if not SLUG.match(str(s.get("id", ""))):
+            errors.append(f"{where}.id must be lowercase letters, numbers and dashes")
+        if s.get("id") in ids:
+            errors.append(f"{where}.id {s.get('id')} is used twice")
+        ids.add(s.get("id"))
+        if not s.get("name"):
+            errors.append(f"{where}.name is required")
+        qs = s.get("questions", [])
+        if not isinstance(qs, list) or len(qs) > 3:
+            errors.append(f"{where}.questions must be a list of up to 3 short questions")
+    return errors
+
+
+build_messages = messages.build_messages
 
 
 def _context(biz: dict) -> dict:
@@ -83,6 +115,10 @@ def _context(biz: dict) -> dict:
     }
     ctx = {k: html.escape(str(v), quote=True) for k, v in raw.items()}
     ctx["css"] = (TEMPLATES / "page.css").read_text(encoding="utf-8")
+    ctx["service_options"] = "".join(
+        f'<label><input type="checkbox" name="services" value="{html.escape(s["id"], quote=True)}">'
+        f'{html.escape(s["name"][:1].upper() + s["name"][1:])}</label>'
+        for s in biz.get("services") or [])
     return ctx
 
 
@@ -107,13 +143,16 @@ def build_campaign(biz: dict) -> dict:
     tx = biz["transactional"]["what"]
     mk = biz.get("marketing") or {}
     marketing = bool(mk.get("enabled"))
+    services = bool(biz.get("services"))
     confirm = (f"{name}: Thanks for signing up for text alerts! Msg frequency varies. "
                "Msg & data rates may apply. Reply HELP for help, STOP to cancel.")
     description = (
         f"Messages are sent by {name} ({biz['legal_name']}) to its customers who opt in on "
         f"{biz['sms_page_url']} to receive {tx}"
         + (f", and, only for customers who tick a separate promotional box, {mk['what']}" if marketing else "")
-        + ". Recipients are existing and prospective customers who gave consent on our web form."
+        + (", including quote confirmations, questions about the requested service, quotes and quote "
+           "follow-ups, booking confirmations, appointment reminders and job updates" if services else "")
+        + ". Recipients are existing and prospective customers who gave consent on our web forms."
     )
     flow = (
         f"Customers opt in on our public web form at {biz['sms_page_url']} by entering their mobile "
@@ -123,20 +162,26 @@ def build_campaign(biz: dict) -> dict:
         f"({biz['privacy_url']})."
         + (" Promotional texts use a second, separate unchecked box and consent is not a condition of purchase."
            if marketing else "")
+        + (f" Customers can also opt in when they request a quote at {biz['quote_page_url']}: the quote form "
+           "has the same optional, unchecked text box and disclosures, and texting is not required to get a quote."
+           if services else "")
         + f" After opt-in we send this confirmation: \"{confirm}\""
     )
-    samples = [
-        f"{name}: Reminder, your appointment is [Thu 2:00 PM]. Reply C to confirm or call {biz['support_phone']}. Reply STOP to opt out.",
-        f"{name}: Your [service] update: [status details]. Questions? Call {biz['support_phone']}. Reply STOP to opt out.",
-    ]
-    if marketing:
-        samples.append(f"{name}: [Seasonal deal details], this week only. Reply STOP to opt out.")
+    if services:
+        samples = messages.pick_samples(messages.build_messages(biz), biz)
+    else:
+        samples = [
+            f"{name}: Reminder, your appointment is [Thu 2:00 PM]. Reply C to confirm or call {biz['support_phone']}. Reply STOP to opt out.",
+            f"{name}: Your [service] update: [status details]. Questions? Call {biz['support_phone']}. Reply STOP to opt out.",
+        ]
+        if marketing:
+            samples.append(f"{name}: [Seasonal deal details], this week only. Reply STOP to opt out.")
     return {
-        "use_case": biz.get("use_case") or ("LOW_VOLUME" if marketing else "ACCOUNT_NOTIFICATION"),
+        "use_case": biz.get("use_case") or ("LOW_VOLUME" if marketing or services else "ACCOUNT_NOTIFICATION"),
         "description": description,
         "message_flow": flow,
         "message_samples": samples,
-        "has_embedded_links": False,
+        "has_embedded_links": any("https://" in x for x in samples),
         "has_embedded_phone": True,
         "subscriber_opt_in": True,
         "age_gated": False,
@@ -217,6 +262,14 @@ def render_all(biz: dict, out_dir) -> pathlib.Path:
     (out / "campaign.md").write_text(campaign_markdown(campaign), encoding="utf-8")
     (out / "preview").mkdir(parents=True, exist_ok=True)
     (out / "preview" / "phone.html").write_text(phone_preview(campaign), encoding="utf-8")
+    if biz.get("services"):
+        quote = out / "quote" / "index.html"
+        quote.parent.mkdir(parents=True, exist_ok=True)
+        quote.write_text(fill((TEMPLATES / "quote.html").read_text(encoding="utf-8"), ctx, flags), encoding="utf-8")
+    lib = messages.build_messages(biz)
+    (out / "messages.json").write_text(json.dumps(lib, indent=2), encoding="utf-8")
+    (out / "messages").mkdir(parents=True, exist_ok=True)
+    (out / "messages" / "index.html").write_text(messages.playbook_html(lib, biz, ctx["css"]), encoding="utf-8")
     return out
 
 
@@ -233,7 +286,8 @@ def main(argv: list[str]) -> int:
         return 2
     out = render_all(biz, argv[2])
     print(f"rendered to {out}")
-    for dest in list(PAGES.values()) + ["campaign.json", "campaign.md", "preview/phone.html"]:
+    extra = ["quote/index.html"] if biz.get("services") else []
+    for dest in list(PAGES.values()) + extra + ["campaign.json", "campaign.md", "messages.json", "messages/index.html", "preview/phone.html"]:
         print(f"  {dest}")
     return 0
 

@@ -53,3 +53,12 @@ def test_guide_escapes_campaign_copy(tmp_path):
     page = build_guide.build(biz, out, tmp_path / "guide", None).read_text(encoding="utf-8")
     assert "<Co>" not in page
     assert "A&amp;B &lt;Co&gt;" in page
+
+
+def test_guide_has_prompt_quotes_and_api_sections(tmp_path):
+    biz, out = setup(tmp_path)
+    page = build_guide.build(biz, out, tmp_path / "guide", None).read_text(encoding="utf-8")
+    assert 'id="prompt"' in page and "never print, echo, cat or decrypt my credentials" in page
+    assert 'id="quotes"' in page and "AC repair" in page and "Quote follow-up" in page
+    assert 'id="api"' in page and "--approve" in page
+    assert "TWILIO_API_KEY_SECRET" in page  # variable name only, never a value

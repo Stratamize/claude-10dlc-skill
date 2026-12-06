@@ -16,6 +16,10 @@ Goal: one `business.json` with true facts, copied from `examples/sample-business
 | `program_name` | e.g. "Acme Text Alerts" | |
 | `transactional.what` | What account texts they send | e.g. "appointment reminders and order updates". |
 | `marketing` | Only if they send promotions | `enabled`, `what`, `max_per_month`. Marketing needs its own unchecked box (written consent). |
+| `services` | Service businesses that quote | List of `id`, `name`, up to 3 `questions`, `turnaround`. Drives the quote form and per-service texts (`Q-quote-texts.md`). |
+| `quote_page_url` | Where the quote form will live | Required when `services` is set. |
+| `review_url` | Optional | Full link for the "job complete" text. No shorteners. |
+| `api` | Only for the API path | `brand_type` (`LOW_VOLUME_STANDARD` or `STANDARD`), `company_type` (`private`, `public`, `non-profit`), `brand_contact_email` (business domain), `area_code` for the number. Never credentials. |
 | `use_case` | Optional | Default: `LOW_VOLUME` (Low Volume Mixed) if marketing is on, else `ACCOUNT_NOTIFICATION`. Use a Standard use case if they will send more than 2,000 segments a day to T-Mobile. |
 | `updated` | Today's date | |
 

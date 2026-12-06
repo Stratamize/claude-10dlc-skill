@@ -121,6 +121,50 @@ def check_campaign(c: dict, biz: dict) -> list[str]:
     return f
 
 
+def check_quote(page: str, biz: dict) -> list[str]:
+    """The quote form: every service offered, SMS consent optional and unchecked."""
+    f = [x.replace("signup:", "quote:") for x in check_signup(page, biz)]
+    for s in biz.get("services") or []:
+        if f'value="{html.escape(s["id"], quote=True)}"' not in page:
+            f.append(f"quote: service {s['id']} missing from the form")
+    consent = re.search(r"<input[^>]*name=\"sms_consent\"[^>]*>", page, flags=re.I)
+    if not consent:
+        f.append("quote: sms_consent checkbox missing")
+    elif re.search(r"\brequired\b", consent.group(0), flags=re.I):
+        f.append("quote: text consent must be optional; a quote cannot require texting")
+    return f
+
+
+def check_messages(lib: dict, biz: dict) -> list[str]:
+    """Every pre-built text: brand first, under two segments, STOP on each, no shorteners."""
+    import messages as m  # local import keeps check.py usable on its own for page checks
+    f = []
+    brand = biz["business_name"]
+    for ev in lib.get("events", []):
+        for sid, text in ev["by_service"].items():
+            where = f"messages: {ev['id']}/{sid}"
+            filled = m.with_sample_values(text)
+            if not filled.startswith(f"{brand}:"):
+                f.append(f"{where} must start with '{brand}:'")
+            if len(filled) > 320:
+                f.append(f"{where} is {len(filled)} characters with sample values; keep it under 320 (2 segments)")
+            if "STOP" not in text:
+                f.append(f"{where} must include STOP opt-out wording")
+            if re.search(r"\{\w+\}", filled):
+                f.append(f"{where} has an unknown fill-in field")
+            low = filled.lower()
+            for short in SHORTENERS:
+                if short in low:
+                    f.append(f"{where} uses public shortener {short}")
+    first = next((e for e in lib.get("events", []) if e["id"] == "quote_received"), None)
+    if first:
+        text = next(iter(first["by_service"].values()))
+        for need in ("Msg & data rates may apply", "HELP", "STOP", "frequency"):
+            if need not in text:
+                f.append(f"messages: quote_received (first text) must include '{need}'")
+    return f
+
+
 def check_dir(out_dir, biz: dict) -> dict:
     out = pathlib.Path(out_dir)
     pages = {
@@ -134,6 +178,15 @@ def check_dir(out_dir, biz: dict) -> dict:
             failures.append(f"{name}: file {path} missing")
             continue
         failures += fn(path.read_text(encoding="utf-8"), biz)
+    if biz.get("services"):
+        qpath = out / "quote/index.html"
+        if qpath.is_file():
+            failures += check_quote(qpath.read_text(encoding="utf-8"), biz)
+        else:
+            failures.append(f"quote: file {qpath} missing")
+    mpath = out / "messages.json"
+    if mpath.is_file():
+        failures += check_messages(json.loads(mpath.read_text(encoding="utf-8")), biz)
     cpath = out / "campaign.json"
     if cpath.is_file():
         failures += check_campaign(json.loads(cpath.read_text(encoding="utf-8")), biz)
@@ -150,7 +203,10 @@ def _fetch(url: str) -> str:
 
 def check_live(biz: dict) -> dict:
     failures = []
-    for key, fn in (("sms_page_url", check_signup), ("terms_url", check_terms), ("privacy_url", check_privacy)):
+    pages = [("sms_page_url", check_signup), ("terms_url", check_terms), ("privacy_url", check_privacy)]
+    if biz.get("services"):
+        pages.append(("quote_page_url", check_quote))
+    for key, fn in pages:
         url = biz[key]
         if not url.startswith("https://"):
             failures.append(f"{key}: must be https")

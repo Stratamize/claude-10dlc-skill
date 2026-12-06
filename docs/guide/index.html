@@ -25,7 +25,9 @@ pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-rad
 .label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-top:14px}
 .stop{background:#fff8eb;border:1px solid #f0d49a;border-radius:8px;padding:12px 14px;margin:14px 0;color:var(--warn)}
 .stop b{color:#6b3f00}
-ul.tick{padding-left:20px}ul.tick li{margin:4px 0}
+ul.tick,ol.tick{padding-left:20px}.tick li{margin:4px 0}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:#eef1f5;padding:1px 5px;border-radius:4px}
+small{color:var(--mut)}
 footer{padding:32px 0 56px;color:var(--mut);font-size:13px}
 @media print{nav.toc{display:none}section{break-inside:avoid}}
 </style></head><body>
@@ -34,7 +36,7 @@ footer{padding:32px 0 56px;color:var(--mut);font-size:13px}
 <h1>Text your customers legally with Twilio A2P 10DLC</h1>
 <p>The step-by-step path Sample Home Services follows to register its business, brand and texting campaign with US carriers, with the sign-up page, SMS terms and privacy policy carriers expect to see.</p>
 </div></header>
-<nav class="toc"><div class="in"><a href="#s0">Overview</a><a href="#s1">Legal pages</a><a href="#s2">Trust Hub</a><a href="#s3">Brand</a><a href="#s4">Messaging Service</a><a href="#s5">Campaign</a><a href="#s6">Launch</a><a href="#s7">Rejections</a></div></nav>
+<nav class="toc"><div class="in"><a href="#s0">Overview</a><a href="#prompt">Start here</a><a href="#s1">Legal pages</a><a href="#quotes">Quote texts</a><a href="#s2">Trust Hub</a><a href="#s3">Brand</a><a href="#s4">Messaging Service</a><a href="#s5">Campaign</a><a href="#s6">Launch</a><a href="#api">API key</a><a href="#s7">Rejections</a></div></nav>
 <main class="in">
 
 <section id="s0"><h2>Overview</h2>
@@ -53,8 +55,29 @@ footer{padding:32px 0 56px;color:var(--mut);font-size:13px}
 <li>A clear list of the kinds of texts you will send</li></ul>
 </section>
 
+<section id="prompt"><h2>Start here: the prompt</h2>
+<p class="lead">Install the skill, put your Twilio API key in your secrets manager, then paste this into Claude Code. Claude does the writing, checks and API calls; you approve every paid step.</p>
+<ol class="tick"><li>Install: run <code>install.sh</code> (Mac/Linux) or <code>install.ps1</code> (Windows) from the skill repo, then restart Claude Code.</li>
+<li>In Twilio, create a Standard API key for this job (Console → Account menu → API keys &amp; tokens). Save the Account SID, key SID and secret in your secrets manager (1Password, Doppler, Infisical, SOPS…) as <code>TWILIO_ACCOUNT_SID</code>, <code>TWILIO_API_KEY_SID</code>, <code>TWILIO_API_KEY_SECRET</code>. Never paste them into the chat.</li>
+<li>Paste the prompt, filling the bracket with the command your secrets manager uses to run a program with those variables.</li></ol>
+<pre>Use the sms-10dlc skill to register my business for Twilio A2P 10DLC and set up quote texts.
+
+Business: Sample Home Services LLC, doing business as Sample Home Services, website https://example.com.
+Services we quote: AC repair, water heater install, drain cleaning.
+We also want promotional texts: yes, up to 4 a month.
+
+My Twilio credentials are already in my secrets manager as TWILIO_ACCOUNT_SID and
+TWILIO_API_KEY_SID / TWILIO_API_KEY_SECRET. Run Twilio commands with:
+[your command, e.g. op run --env-file=twilio.env.tpl -- &lt;command&gt;]
+
+Rules: never print, echo, cat or decrypt my credentials to the screen, and never ask me to paste them.
+Start with the read-only doctor check. For each service, ask me the 1-3 questions you need to price it.
+Show me every step and its fee, and wait for my yes before anything that costs money or submits a form.</pre>
+<div class="stop"><b>Keep secrets out of the chat:</b> the skill reads credentials only from environment variables, never prints them, and shortens every Twilio ID it shows (AC...1234). If a key ever lands in the chat, revoke it in Twilio and make a new one.</div>
+</section>
+
 <section id="s1"><h2><span class="num">1</span>Legal pages</h2>
-<p class="lead">Carriers open these pages during review. They must be public (no login) and the links must match the ones in the campaign.</p>
+<p class="lead">These are the terms and policy pages to add to your website. Carriers open them during review. They must be public (no login) and the links must match the ones in the campaign.</p>
 <div class="grid"><figure><a href="img/signup.png" target="_blank" rel="noopener"><img src="img/signup.png" alt="Opt-in page: unchecked boxes, rates, frequency, HELP/STOP, links" loading="lazy"></a><figcaption>Opt-in page: unchecked boxes, rates, frequency, HELP/STOP, links (click to enlarge)</figcaption></figure><figure><a href="img/terms.png" target="_blank" rel="noopener"><img src="img/terms.png" alt="SMS Terms: HELP and STOP in bold, carrier disclaimer" loading="lazy"></a><figcaption>SMS Terms: HELP and STOP in bold, carrier disclaimer (click to enlarge)</figcaption></figure><figure><a href="img/privacy.png" target="_blank" rel="noopener"><img src="img/privacy.png" alt="Privacy Policy: no selling or sharing of SMS opt-in data" loading="lazy"></a><figcaption>Privacy Policy: no selling or sharing of SMS opt-in data (click to enlarge)</figcaption></figure></div>
 <table><tr><th>Page</th><th>Must include</th></tr>
 <tr><td>Opt-in page<br><small>https://example.com/sms</small></td><td>Phone field; consent box that starts unchecked; business name; message types; "Msg frequency varies"; "Msg &amp; data rates may apply"; HELP and STOP; links to terms and privacy. Marketing on its own unchecked box and never required to buy.</td></tr>
@@ -62,6 +85,21 @@ footer{padding:32px 0 56px;color:var(--mut);font-size:13px}
 <tr><td>Privacy policy<br><small>https://example.com/privacy</small></td><td>What is collected and why, and: "We do not sell or share your SMS opt-in data or personal information with third parties for marketing purposes."</td></tr></table>
 </section>
 
+
+<section id="quotes"><h2>Quote texts</h2>
+<p class="lead">Customers pick services on the quote form and can tick an optional text box. Ticked boxes start a ready-made text sequence for each service; unticked means you call or email instead.</p>
+<div class="grid"><figure><a href="img/quote.png" target="_blank" rel="noopener"><img src="img/quote.png" alt="Quote form: services, optional unticked text box, disclosures" loading="lazy"></a><figcaption>Quote form: services, optional unticked text box, disclosures (click to enlarge)</figcaption></figure><figure><a href="img/playbook.png" target="_blank" rel="noopener"><img src="img/playbook.png" alt="Playbook: every text, when it goes out, who sends it" loading="lazy"></a><figcaption>Playbook: every text, when it goes out, who sends it (click to enlarge)</figcaption></figure></div>
+<p class="label">Services and the questions each one asks</p>
+<table><tr><th>Service</th><th>Questions in the first text</th><th>Reply promise</th></tr><tr><td>AC repair</td><td>the brand and age of your unit and what it is doing (not cooling, noisy or leaking)</td><td>within 2 business hours</td></tr><tr><td>water heater install</td><td>tank or tankless and the size and fuel type (gas or electric)</td><td>the same business day</td></tr><tr><td>drain cleaning</td><td>which drain (kitchen, bath or main line) and whether water is backing up</td><td>within 1 business hour</td></tr></table>
+<p class="label">The texts (shown for AC repair)</p>
+<table><tr><th>Text</th><th>When</th><th>Message</th></tr><tr><td><b>Quote received</b><br><small>Automatic</small></td><td>Right away</td><td>Sample Home Services: Thanks {first_name}! We got your AC repair quote request and will reply within 2 business hours. Msg frequency varies. Msg &amp; data rates may apply. Reply HELP for help, STOP to cancel.</td></tr><tr><td><b>Service questions</b><br><small>Automatic</small></td><td>Right away</td><td>Sample Home Services: To price your AC repair, please reply with the brand and age of your unit and what it is doing (not cooling, noisy or leaking). A photo helps too. Reply STOP to opt out.</td></tr><tr><td><b>Quote ready</b><br><small>Staff</small></td><td>When the quote is ready</td><td>Sample Home Services: {first_name}, your AC repair quote is {quote_amount}. Reply YES to book or call (555) 555-0123. Reply STOP to opt out.</td></tr><tr><td><b>Quote follow-up</b><br><small>Scheduled</small></td><td>2 days after the quote (scheduled; cancel it if they reply)</td><td>Sample Home Services: Still want to book your AC repair for {quote_amount}? Reply YES to schedule or NO to close the quote. Reply STOP to opt out.</td></tr><tr><td><b>Booking confirmed</b><br><small>Staff or automatic</small></td><td>Right away</td><td>Sample Home Services: You&#x27;re booked for AC repair on {date_time}. Reply C to confirm or R to reschedule. Reply STOP to opt out.</td></tr><tr><td><b>Appointment reminder</b><br><small>Scheduled</small></td><td>24 hours before (scheduled)</td><td>Sample Home Services: Reminder, your AC repair visit is {date_time}. Reply R to reschedule or call (555) 555-0123. Reply STOP to opt out.</td></tr><tr><td><b>On the way</b><br><small>Staff</small></td><td>When the tech heads out</td><td>Sample Home Services: {tech_name} is on the way for your AC repair and should arrive in about {eta}. Reply STOP to opt out.</td></tr><tr><td><b>Job complete</b><br><small>Staff</small></td><td>Same day, after the visit</td><td>Sample Home Services: Your AC repair is complete. Thank you! Tell us how we did: https://example.com/review Questions? Call (555) 555-0123. Reply STOP to opt out.</td></tr><tr><td><b>Promotion</b><br><small>Staff</small></td><td>At most the monthly limit you set</td><td>Sample Home Services: {promo_details}. Request a quote at https://example.com/quote. Reply STOP to opt out.</td></tr></table>
+<p class="label">Set it up</p>
+<ol class="tick"><li>List each service with up to 3 questions and a reply promise in <code>business.json</code>, then run <code>render.py</code> and <code>check.py</code>.</li>
+<li>Publish the quote form at https://example.com/quote; keep every box unticked and texting optional.</li>
+<li>Save each consent (phone, which boxes, time, page, wording) and mark opt-outs at once.</li>
+<li>Send "Quote received" and "Service questions" automatically on submit; staff send the rest. Use <code>send.py</code>, your CRM, or an automation tool sending through the Messaging Service. Schedule follow-ups and reminders (Twilio allows 15 minutes to 35 days ahead) and cancel them if the customer replies.</li>
+<li>Point incoming replies at the inbox or CRM your team watches; Twilio handles STOP, HELP and START.</li></ol>
+</section>
 <section id="s2"><h2><span class="num">2</span>Twilio account and Trust Hub profile</h2>
 <p class="lead">Upgrade the account, then verify the business. Use the Trust Hub screens, not the A2P wizard, so nothing is charged yet.</p>
 <div class="path">Console → Trust Hub → Customer Profiles → Primary Business Profile → Get Started</div>
@@ -89,13 +127,17 @@ footer{padding:32px 0 56px;color:var(--mut);font-size:13px}
 <div class="path">Console → Messaging → Regulatory Compliance → Campaigns → Create</div>
 
 <p class="lead">Paste these into the matching fields. Use case: <b>LOW_VOLUME</b>.</p>
-<div class="label">Campaign description</div><pre>Messages are sent by Sample Home Services (Sample Home Services LLC) to its customers who opt in on https://example.com/sms to receive appointment reminders, job status updates and billing notices, and, only for customers who tick a separate promotional box, seasonal offers and discounts. Recipients are existing and prospective customers who gave consent on our web form.</pre>
-<div class="label">Message flow (how customers opt in)</div><pre>Customers opt in on our public web form at https://example.com/sms by entering their mobile number and ticking an unchecked checkbox. The checkbox text names the program and Sample Home Services, the message types, &#x27;Msg frequency varies&#x27;, &#x27;Msg &amp; data rates may apply&#x27;, HELP and STOP instructions, and links to our SMS Terms (https://example.com/sms/terms) and Privacy Policy (https://example.com/privacy). Promotional texts use a second, separate unchecked box and consent is not a condition of purchase. After opt-in we send this confirmation: &quot;Sample Home Services: Thanks for signing up for text alerts! Msg frequency varies. Msg &amp; data rates may apply. Reply HELP for help, STOP to cancel.&quot;</pre>
-<div class="label">Sample messages</div><pre>Sample Home Services: Reminder, your appointment is [Thu 2:00 PM]. Reply C to confirm or call (555) 555-0123. Reply STOP to opt out.
+<div class="label">Campaign description</div><pre>Messages are sent by Sample Home Services (Sample Home Services LLC) to its customers who opt in on https://example.com/sms to receive quote updates, appointment reminders and job status texts, and, only for customers who tick a separate promotional box, seasonal offers and discounts, including quote confirmations, questions about the requested service, quotes and quote follow-ups, booking confirmations, appointment reminders and job updates. Recipients are existing and prospective customers who gave consent on our web forms.</pre>
+<div class="label">Message flow (how customers opt in)</div><pre>Customers opt in on our public web form at https://example.com/sms by entering their mobile number and ticking an unchecked checkbox. The checkbox text names the program and Sample Home Services, the message types, &#x27;Msg frequency varies&#x27;, &#x27;Msg &amp; data rates may apply&#x27;, HELP and STOP instructions, and links to our SMS Terms (https://example.com/sms/terms) and Privacy Policy (https://example.com/privacy). Promotional texts use a second, separate unchecked box and consent is not a condition of purchase. Customers can also opt in when they request a quote at https://example.com/quote: the quote form has the same optional, unchecked text box and disclosures, and texting is not required to get a quote. After opt-in we send this confirmation: &quot;Sample Home Services: Thanks for signing up for text alerts! Msg frequency varies. Msg &amp; data rates may apply. Reply HELP for help, STOP to cancel.&quot;</pre>
+<div class="label">Sample messages</div><pre>Sample Home Services: Thanks [first name]! We got your AC repair quote request and will reply within 2 business hours. Msg frequency varies. Msg &amp; data rates may apply. Reply HELP for help, STOP to cancel.
 
-Sample Home Services: Your [service] update: [status details]. Questions? Call (555) 555-0123. Reply STOP to opt out.
+Sample Home Services: To price your AC repair, please reply with the brand and age of your unit and what it is doing (not cooling, noisy or leaking). A photo helps too. Reply STOP to opt out.
 
-Sample Home Services: [Seasonal deal details], this week only. Reply STOP to opt out.</pre>
+Sample Home Services: [first name], your AC repair quote is [$ amount]. Reply YES to book or call (555) 555-0123. Reply STOP to opt out.
+
+Sample Home Services: [offer details]. Request a quote at https://example.com/quote. Reply STOP to opt out.
+
+Sample Home Services: Your AC repair is complete. Thank you! Tell us how we did: https://example.com/review Questions? Call (555) 555-0123. Reply STOP to opt out.</pre>
 <div class="label">Opt-in confirmation</div><pre>Sample Home Services: Thanks for signing up for text alerts! Msg frequency varies. Msg &amp; data rates may apply. Reply HELP for help, STOP to cancel.</pre>
 <div class="label">Help reply</div><pre>Sample Home Services: Help is at support@example.com or (555) 555-0123. Msg &amp; data rates may apply. Reply STOP to cancel.</pre>
 <div class="label">Opt-out reply</div><pre>Sample Home Services: You are unsubscribed and will receive no more messages. Reply START to rejoin.</pre>
@@ -113,6 +155,24 @@ https://example.com/sms/terms</pre>
 <li>Honor STOP at once; send between 8 a.m. and 9 p.m. local time; no bit.ly-style shorteners.</li></ul>
 </section>
 
+
+<section id="api"><h2>Automate with an API key</h2>
+<p class="lead">With the key in your secrets manager, Claude runs the registration by API. Two things stay manual: upgrading and paying in Twilio, and the one-time Primary Customer Profile, which Twilio only allows in the Console.</p>
+<pre>$ &lt;secrets-run&gt; python scripts/twilio_api.py doctor business.json
+Account AC...1234: type Full, status active
+Customer profiles: 1 (1 approved)
+A2P trust product: BU...5678 twilio-approved
+Brands: none
+Next step: brand</pre>
+<table><tr><th>Command</th><th>Does</th><th>Cost</th></tr>
+<tr><td><code>doctor</code></td><td>Read-only: what exists, what is next</td><td>Free</td></tr>
+<tr><td><code>trust-product</code></td><td>A2P profile, evaluation, submit</td><td>Free</td></tr>
+<tr><td><code>brand</code></td><td>Register the brand once (Low-Volume skips paid vetting)</td><td>$4.50 / $46</td></tr>
+<tr><td><code>service</code> · <code>number</code></td><td>Messaging Service, buy and attach a number</td><td>Free · about $1.15/month</td></tr>
+<tr><td><code>campaign</code></td><td>Submit the campaign from campaign.json</td><td>$15 + monthly</td></tr>
+<tr><td><code>status</code></td><td>Brand and campaign status with error codes</td><td>Free</td></tr></table>
+<p>Each paid command only prints what it would do and the fee until it is re-run with <code>--approve</code>, which Claude does only after your yes. A campaign made by API may not be editable for free if it fails, so you can choose to submit the campaign in the Console instead.</p>
+</section>
 <section id="s7"><h2>Common rejections</h2>
 <table><tr><th>Error</th><th>Usual cause</th><th>Fix</th></tr>
 <tr><td>30034</td><td>Number not in an approved campaign</td><td>Finish registration; add the number to the service</td></tr>

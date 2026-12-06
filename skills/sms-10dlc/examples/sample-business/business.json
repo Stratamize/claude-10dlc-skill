@@ -3,8 +3,10 @@
   "legal_name": "Sample Home Services LLC",
   "website": "https://example.com",
   "sms_page_url": "https://example.com/sms",
+  "quote_page_url": "https://example.com/quote",
   "terms_url": "https://example.com/sms/terms",
   "privacy_url": "https://example.com/privacy",
+  "review_url": "https://example.com/review",
   "support_email": "support@example.com",
   "support_phone": "(555) 555-0123",
   "privacy_email": "privacy@example.com",
@@ -12,12 +14,38 @@
   "program_name": "Sample Home Services Text Alerts",
   "transactional": {
     "enabled": true,
-    "what": "appointment reminders, job status updates and billing notices"
+    "what": "quote updates, appointment reminders and job status texts"
   },
   "marketing": {
     "enabled": true,
     "what": "seasonal offers and discounts",
     "max_per_month": 4
+  },
+  "services": [
+    {
+      "id": "ac-repair",
+      "name": "AC repair",
+      "questions": ["the brand and age of your unit", "what it is doing (not cooling, noisy or leaking)"],
+      "turnaround": "within 2 business hours"
+    },
+    {
+      "id": "water-heater",
+      "name": "water heater install",
+      "questions": ["tank or tankless", "the size and fuel type (gas or electric)"],
+      "turnaround": "the same business day"
+    },
+    {
+      "id": "drain-cleaning",
+      "name": "drain cleaning",
+      "questions": ["which drain (kitchen, bath or main line)", "whether water is backing up"],
+      "turnaround": "within 1 business hour"
+    }
+  ],
+  "api": {
+    "brand_type": "LOW_VOLUME_STANDARD",
+    "company_type": "private",
+    "brand_contact_email": "owner@example.com",
+    "area_code": "555"
   },
   "updated": "2026-12-05"
 }
