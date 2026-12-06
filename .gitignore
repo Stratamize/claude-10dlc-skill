@@ -6,3 +6,5 @@ out/
 /shots/
 .env
 *.local.json
+state.json
+consent.csv
