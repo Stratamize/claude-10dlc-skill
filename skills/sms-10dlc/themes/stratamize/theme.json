@@ -1,0 +1,7 @@
+{
+  "name": "stratamize",
+  "html_attrs": "data-theme=\"dark\"",
+  "css": ["fonts/dm-sans.css", "tokens.css", "core.css", "theme.css"],
+  "header": "header.html",
+  "footer": "footer.html"
+}

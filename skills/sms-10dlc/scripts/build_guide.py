@@ -3,13 +3,18 @@
 10DLC setup from business.json, the render.py output folder and optional
 screenshots. Standard library only.
 
-Usage: python build_guide.py <business.json> <render_out_dir> <guide_dir> [--shots <dir>]
+Usage: python build_guide.py <business.json> <render_out_dir> <guide_dir> [--shots <dir>] [--theme <dir>]
+
+A theme folder (see themes/stratamize) holds theme.json, stylesheets, fonts and
+header/footer HTML; without one the guide uses a neutral built-in style.
 """
 from __future__ import annotations
 
+import base64
 import html
 import json
 import pathlib
+import re
 import shutil
 import sys
 
@@ -120,7 +125,7 @@ def quotes_section(biz: dict, have: set) -> str:
         f"<td>{e(ev['by_service'].get(first) or next(iter(ev['by_service'].values())))}</td></tr>"
         for ev in lib["events"])
     svc_rows = "".join(
-        f"<tr><td>{e(s['name'])}</td><td>{e(messages.join_questions(s.get('questions', [])) or '-')}</td>"
+        f"<tr><td>{e(s['name'][:1].upper() + s['name'][1:])}</td><td>{e(messages.join_questions(s.get('questions', [])) or '-')}</td>"
         f"<td>{e(s.get('turnaround', ''))}</td></tr>" for s in biz["services"])
     return f"""
 <section id="quotes"><h2>Quote texts</h2>
@@ -161,7 +166,33 @@ def api_section() -> str:
 </section>"""
 
 
-def build(biz: dict, render_out, guide_dir, shots_dir) -> pathlib.Path:
+def _inline_fonts(css: str, base: pathlib.Path, root: pathlib.Path) -> str:
+    def sub(m):
+        f = (base / m.group(1)).resolve()
+        if root not in f.parents or not f.is_file():
+            raise ValueError(f"theme font not found inside the theme folder: {m.group(1)}")
+        return 'url("data:font/woff2;base64,%s")' % base64.b64encode(f.read_bytes()).decode()
+    return re.sub(r"""url\(["']?([^)"':]+\.woff2)["']?\)""", sub, css)
+
+
+def load_theme(theme_dir) -> dict:
+    """Read a theme folder: theme.json lists css files (inlined in order, fonts
+    embedded), optional header/footer HTML and attributes for the <html> tag."""
+    root = pathlib.Path(theme_dir).resolve()
+    cfg = json.loads((root / "theme.json").read_text(encoding="utf-8"))
+
+    def inside(rel: str) -> pathlib.Path:
+        f = (root / rel).resolve()
+        if root not in f.parents:
+            raise ValueError(f"theme file outside the theme folder: {rel}")
+        return f
+
+    css = "".join(_inline_fonts(inside(c).read_text(encoding="utf-8"), inside(c).parent, root) for c in cfg["css"])
+    part = lambda k: inside(cfg[k]).read_text(encoding="utf-8") if cfg.get(k) else ""
+    return {"css": css, "header": part("header"), "footer": part("footer"), "html_attrs": cfg.get("html_attrs", "")}
+
+
+def build(biz: dict, render_out, guide_dir, shots_dir, theme_dir=None) -> pathlib.Path:
     guide = pathlib.Path(guide_dir)
     (guide / "img").mkdir(parents=True, exist_ok=True)
     have = set()
@@ -185,12 +216,12 @@ def build(biz: dict, render_out, guide_dir, shots_dir) -> pathlib.Path:
 
     body = f"""
 <header class="hero"><div class="in">
-<div class="kick">Texting setup guide · updated {updated}</div>
+<div class="kick stz-dash-heading">Texting setup guide · updated {updated}</div>
 <h1>Text your customers legally with Twilio A2P 10DLC</h1>
 <p>The step-by-step path {name} follows to register its business, brand and texting campaign with US carriers, with the sign-up page, SMS terms and privacy policy carriers expect to see.</p>
 </div></header>
 <nav class="toc"><div class="in">{nav}</div></nav>
-<main class="in">
+<main class="in" id="main">
 
 <section id="s0"><h2>Overview</h2>
 <p class="lead">US carriers block business texts from regular 10-digit numbers unless the business, its brand and each texting program are registered (A2P 10DLC). Plan on one to two weeks end to end.</p>
@@ -209,7 +240,7 @@ def build(biz: dict, render_out, guide_dir, shots_dir) -> pathlib.Path:
 </section>
 {prompt_html}
 
-<section id="s1"><h2><span class="num">1</span>Legal pages</h2>
+<section id="s1"><h2><span class="num stz-numeral-outline stz-numeral-outline--sm">1</span>Legal pages</h2>
 <p class="lead">These are the terms and policy pages to add to your website. Carriers open them during review. They must be public (no login) and the links must match the ones in the campaign.</p>
 {shots_grid([("signup", "Opt-in page: unchecked boxes, rates, frequency, HELP/STOP, links"), ("terms", "SMS Terms: HELP and STOP in bold, carrier disclaimer"), ("privacy", "Privacy Policy: no selling or sharing of SMS opt-in data")], have)}
 <table><tr><th>Page</th><th>Must include</th></tr>
@@ -219,14 +250,14 @@ def build(biz: dict, render_out, guide_dir, shots_dir) -> pathlib.Path:
 </section>
 
 {quotes_html}
-<section id="s2"><h2><span class="num">2</span>Twilio account and Trust Hub profile</h2>
+<section id="s2"><h2><span class="num stz-numeral-outline stz-numeral-outline--sm">2</span>Twilio account and Trust Hub profile</h2>
 <p class="lead">Upgrade the account, then verify the business. Use the Trust Hub screens, not the A2P wizard, so nothing is charged yet.</p>
 <div class="path">Console → Trust Hub → Customer Profiles → Primary Business Profile → Get Started</div>
 {shots_grid([("trust-hub", "Trust Hub customer profile")], have)}
 <p>Enter the legal name exactly as on the IRS letter, business type, industry, EIN (type it yourself), website, the IRS address, and an authorized representative with a business email. Approval usually takes up to 72 hours.</p>
 </section>
 
-<section id="s3"><h2><span class="num">3</span>Brand</h2>
+<section id="s3"><h2><span class="num stz-numeral-outline stz-numeral-outline--sm">3</span>Brand</h2>
 <div class="path">Console → Messaging → Regulatory Compliance → Onboarding (A2P 10DLC)</div>
 {shots_grid([("brand", "Brand registration")], have)}
 <table><tr><th>Type</th><th>When</th><th>Fee</th></tr>
@@ -236,13 +267,13 @@ def build(biz: dict, render_out, guide_dir, shots_dir) -> pathlib.Path:
 {stop("check every field against the IRS letter before you submit. A failed Console brand has to be deleted and resubmitted, which charges the fee again.")}
 </section>
 
-<section id="s4"><h2><span class="num">4</span>Messaging Service and number</h2>
+<section id="s4"><h2><span class="num stz-numeral-outline stz-numeral-outline--sm">4</span>Messaging Service and number</h2>
 <div class="path">Console → Messaging → Services → Create Messaging Service → Add Senders</div>
 {shots_grid([("messaging-service", "Messaging Service sender pool")], have)}
 <p>Name the service after the program, add every number you will text from, and turn on Advanced Opt-Out with the HELP and STOP replies below. One service holds one campaign; never delete it later (a new service needs a new $15 campaign).</p>
 </section>
 
-<section id="s5"><h2><span class="num">5</span>Campaign</h2>
+<section id="s5"><h2><span class="num stz-numeral-outline stz-numeral-outline--sm">5</span>Campaign</h2>
 <div class="path">Console → Messaging → Regulatory Compliance → Campaigns → Create</div>
 {shots_grid([("campaign", "Campaign form")], have)}
 <p class="lead">Paste these into the matching fields. Use case: <b>{e(c['use_case'])}</b>.</p>
@@ -256,7 +287,7 @@ def build(biz: dict, render_out, guide_dir, shots_dir) -> pathlib.Path:
 {stop("the $15 vetting fee is charged on submit and is not refunded. If the campaign fails, edit and resubmit the same campaign; do not delete it.")}
 </section>
 
-<section id="s6"><h2><span class="num">6</span>Launch and stay compliant</h2>
+<section id="s6"><h2><span class="num stz-numeral-outline stz-numeral-outline--sm">6</span>Launch and stay compliant</h2>
 {shots_grid([("campaign-status", "Campaign status"), ("phone", "Confirmation, HELP and STOP on a test phone")], have)}
 <ul class="tick"><li>When the campaign shows <b>Verified</b>, sign up a test phone, then reply HELP and STOP and check the replies.</li>
 <li>Keep a consent record for every number: date and time, page, exact wording shown, boxes ticked.</li>
@@ -277,9 +308,12 @@ def build(biz: dict, render_out, guide_dir, shots_dir) -> pathlib.Path:
 
 <footer>This guide is general information, not legal advice. Have counsel review any marketing-text program. Fees and rules come from Twilio's public documentation as read on 2026-12-05 and can change; check Twilio's pricing and A2P 10DLC pages before you register.</footer>
 </main>"""
-    page = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+    theme = load_theme(theme_dir) if theme_dir else {"css": CSS, "header": "", "footer": "", "html_attrs": ""}
+    attrs = (" " + theme["html_attrs"]) if theme["html_attrs"] else ""
+    page = (f'<!DOCTYPE html><html lang="en"{attrs}><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>Twilio A2P 10DLC setup guide | {name}</title><style>{CSS}</style></head><body>{body}</body></html>')
+            f'<title>Twilio A2P 10DLC setup guide | {name}</title><style>{theme["css"]}</style></head>'
+            f'<body>{theme["header"]}{body}{theme["footer"]}</body></html>')
     target = guide / "index.html"
     target.write_text(page, encoding="utf-8")
     return target
@@ -287,16 +321,20 @@ def build(biz: dict, render_out, guide_dir, shots_dir) -> pathlib.Path:
 
 def main(argv: list[str]) -> int:
     args = argv[1:]
-    shots = None
-    if "--shots" in args:
-        i = args.index("--shots")
-        shots = args[i + 1]
-        args = args[:i] + args[i + 2:]
+    opts = {"--shots": None, "--theme": None}
+    for flag in opts:
+        if flag in args:
+            i = args.index(flag)
+            if i + 1 >= len(args):
+                print(__doc__)
+                return 2
+            opts[flag] = args[i + 1]
+            args = args[:i] + args[i + 2:]
     if len(args) != 3:
         print(__doc__)
         return 2
     biz = json.loads(pathlib.Path(args[0]).read_text(encoding="utf-8"))
-    print(f"guide written to {build(biz, args[1], args[2], shots)}")
+    print(f"guide written to {build(biz, args[1], args[2], opts["--shots"], opts["--theme"])}")
     return 0
 
 

@@ -62,3 +62,32 @@ def test_guide_has_prompt_quotes_and_api_sections(tmp_path):
     assert 'id="quotes"' in page and "AC repair" in page and "Quote follow-up" in page
     assert 'id="api"' in page and "--approve" in page
     assert "TWILIO_API_KEY_SECRET" in page  # variable name only, never a value
+
+
+THEME = ROOT / "skills" / "sms-10dlc" / "themes" / "stratamize"
+
+
+def test_stratamize_theme_inlines_fonts_and_wraps_page(tmp_path):
+    biz, out = setup(tmp_path)
+    page = build_guide.build(biz, out, tmp_path / "guide", None, THEME).read_text(encoding="utf-8")
+    assert '<html lang="en" data-theme="dark">' in page
+    assert "data:font/woff2;base64," in page
+    assert "url('dm-sans/" not in page  # no font requests left
+    assert "stratamize<span" in page and "github.com/Stratamize/claude-10dlc-skill" in page
+    assert 'id="main"' in page and "Sample Home Services" in page
+
+
+def test_default_guide_has_no_brand(tmp_path):
+    biz, out = setup(tmp_path)
+    page = build_guide.build(biz, out, tmp_path / "guide", None).read_text(encoding="utf-8")
+    assert "stratamize" not in page.lower()
+
+
+def test_theme_files_must_stay_inside_theme_folder(tmp_path):
+    import pytest
+    theme = tmp_path / "theme"
+    theme.mkdir()
+    (theme / "theme.json").write_text('{"css": ["../evil.css"]}', encoding="utf-8")
+    (tmp_path / "evil.css").write_text("body{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="outside"):
+        build_guide.load_theme(theme)
